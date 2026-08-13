@@ -1,0 +1,69 @@
+{%- comment -%}
+  באדג'ים מותאמים (custom.badges) בסדר ובצבעים קבועים:
+  1. EX 15% — לבן על שחור, על כל פריטי הסייל (מיד אחרי תווית ה-SALE שמרונדרת לפני הסניפט הזה בקבצים הקוראים)
+  2. NEW / חדש — שחור
+  3. באדג'י מבצע (השנייה ב-15%, 2 ב-..., CLEARANCE) — אדום (צבע ה-On sale accent)
+  4. שאר הבאדג'ים (מהדורה מוגבלת, הכי נמכר...) — צבעי Custom label מהגדרות הערכה
+  5. LAST ONE / ONLINE ONLY / אחרון במלאי — לבן, תמיד בתחתית
+  הצבעים עצמם מוגדרים בסוף assets/theme.css (label--badge-*).
+{%- endcomment -%}
+
+{%- assign badges_new = 'NEW|חדש' | split: '|' -%}
+{%- assign badges_promo = 'השנייה ב-15%|2 ב-199|2 ב-129|2 ב-119|2 ב-89|CLEARANCE' | split: '|' -%}
+{%- assign badges_white = 'LAST ONE|ONLINE ONLY|אחרון במלאי' | split: '|' -%}
+
+{%- comment -%}
+  מוצר עם הנחת מחיר (compare-at) מוחרג ממבצעי הקופה בפונקציית ההנחות,
+  ולכן באדג'י מבצע מוסתרים עליו — חוץ מ-CLEARANCE שמוצג גם על פריטי sale.
+{%- endcomment -%}
+{%- assign product_on_sale = false -%}
+{%- if product.compare_at_price > product.price -%}
+  {%- assign product_on_sale = true -%}
+{%- endif -%}
+
+{%- comment -%}
+  באדג' "ex 15%" (לבן על שחור) על כל פריטי הסייל — משקף את ההנחה האוטומטית
+  "אקסטרה 15% על סייל". תנאי ההצגה זהה לכלל של קולקציית ה-SALE (מחיר מוזל).
+  בתום המבצע: מחקו את הבלוק הזה.
+{%- endcomment -%}
+{%- if product_on_sale -%}
+  <span class="label label--badge-extra-sale" style="background-color: #000000; color: #ffffff;">ex 15%</span>
+{%- endif -%}
+
+{%- if product.metafields.custom.badges != blank -%}
+  {%- assign badge_values = product.metafields.custom.badges.value -%}
+
+  {%- for badge in badge_values -%}
+    {%- if badges_new contains badge -%}
+      <span class="label label--badge-new">{{ badge }}</span>
+    {%- endif -%}
+  {%- endfor -%}
+
+  {%- for badge in badge_values -%}
+    {%- if badges_promo contains badge -%}
+      {%- if badge == 'CLEARANCE' or product_on_sale == false -%}
+        <span class="label label--badge-promo">{{ badge }}</span>
+      {%- endif -%}
+    {%- endif -%}
+  {%- endfor -%}
+
+  {%- for badge in badge_values -%}
+    {%- if badges_new contains badge or badges_promo contains badge or badges_white contains badge -%}
+      {%- comment -%}כבר רונדר בקבוצה שלו{%- endcomment -%}
+    {%- else -%}
+      <span class="label label--custom">{{ badge }}</span>
+    {%- endif -%}
+  {%- endfor -%}
+
+  {%- for badge in badge_values -%}
+    {%- if badges_white contains badge -%}
+      <span class="label label--badge-white">{{ badge }}</span>
+    {%- endif -%}
+  {%- endfor -%}
+{%- else -%}
+  {%- for tag in product.tags -%}
+    {%- if tag contains '__label' -%}
+      <span class="label label--custom{% if tag contains '__label2' %}2{% endif %}">{{ tag | split: ':' | last }}</span>
+    {%- endif -%}
+  {%- endfor -%}
+{%- endif -%}
